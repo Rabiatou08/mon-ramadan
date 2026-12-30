@@ -17,6 +17,7 @@ export default function Layout() {
         }}>
         <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
         <Tabs.Screen name="suivi" options={{ title: 'Suivi' }} />
+        <Tabs.Screen name="zikr" options={{ title: 'Zikr' }} />
         <Tabs.Screen name="menu" options={{ title: 'Menu' }} />
         <Tabs.Screen name="rappels" options={{ title: 'Rappels' }} />
         <Tabs.Screen name="jeune" options={{ href: null }} />
