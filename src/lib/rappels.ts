@@ -31,14 +31,19 @@ async function programmer(date: Date, titre: string, corps: string) {
   });
 }
 
-// Reprogramme les 7 prochains jours. Renvoie un message à afficher.
+// Appelé à l'ouverture de l'app : les rappels se renouvellent tout seuls.
+export async function renouvelerRappels() {
+  if (estActif('sahur') || estActif('iftar') || estActif('coran')) await planifierRappels();
+}
+
+// Reprogramme les 20 prochains jours (iOS garde 64 notifications au maximum).
 export async function planifierRappels() {
   const { granted } = await Notifications.requestPermissionsAsync();
   if (!granted) return 'Autorise les notifications dans les réglages du téléphone.';
 
   await Notifications.cancelAllScheduledNotificationsAsync();
   let manquants = false;
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 20; i++) {
     const jour = ajouterJours(new Date(), i);
     if (estActif('coran')) {
       await programmer(aLHeure(jour, '14:00'), 'Lecture du Coran', "C'est l'heure de ta lecture.");
@@ -57,6 +62,6 @@ export async function planifierRappels() {
     }
   }
   return manquants
-    ? 'Certains horaires manquent. Reviens ici avec une connexion internet.'
-    : 'Rappels programmés pour 7 jours.';
+    ? 'Certains horaires manquent. Ouvre l\'app avec une connexion internet.'
+    : 'Rappels à jour.';
 }

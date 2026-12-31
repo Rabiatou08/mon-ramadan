@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Anneau, Puce } from '@/lib/composants';
 import { cle } from '@/lib/dates';
 import { db } from '@/lib/db';
 import { C, S } from '@/lib/theme';
@@ -54,29 +55,25 @@ export default function Zikr() {
   }
 
   return (
-    <ScrollView style={S.page} contentContainerStyle={[S.contenu, { paddingTop: insets.top + 16 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.blanc }} contentContainerStyle={[S.contenu, { paddingTop: insets.top + 16 }]}>
       <Text style={S.titre}>Zikr</Text>
-      {ZIKRS.map((z) => (
-        <Pressable
-          key={z.nom}
-          onPress={() => setChoisi(z)}
-          style={[S.carte, S.ligne, { borderWidth: 2, borderColor: z.nom === choisi.nom ? C.bleu : C.blanc }]}>
-          <Text style={[S.texte, S.gras]}>{z.nom}</Text>
-          <Text style={S.texte}>{totaux[z.nom] ?? 0} / {z.objectif}</Text>
-        </Pressable>
-      ))}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {ZIKRS.map((z) => (
+          <Puce key={z.nom} titre={z.nom} choisi={z.nom === choisi.nom} onPress={() => setChoisi(z)} />
+        ))}
+      </View>
 
       <Pressable
         onPress={compter}
         accessibilityLabel={`Compter ${choisi.nom}`}
-        style={({ pressed }) => ({
-          alignSelf: 'center', width: 230, height: 230, borderRadius: 115, marginTop: 8,
-          alignItems: 'center', justifyContent: 'center', gap: 4,
-          backgroundColor: atteint ? C.orangeFonce : C.bleu, opacity: pressed ? 0.8 : 1,
-        })}>
-        <Text style={{ color: C.blanc, fontSize: 28 }}>{choisi.arabe}</Text>
-        <Text style={{ color: C.blanc, fontSize: 64, fontWeight: '700' }}>{compte}</Text>
+        style={({ pressed }) => ({ alignSelf: 'center', marginTop: 24, opacity: pressed ? 0.6 : 1 })}>
+        <Anneau total={choisi.objectif} fait={compte} taille={310}>
+          <Text style={{ color: C.bleu, fontSize: 30 }}>{choisi.arabe}</Text>
+          <Text style={{ color: C.texte, fontSize: 80, fontWeight: '700' }}>{compte}</Text>
+          <Text style={S.texte}>{atteint ? 'Objectif atteint' : `sur ${choisi.objectif}`}</Text>
+        </Anneau>
       </Pressable>
+      <Text style={[S.texte, { textAlign: 'center', color: C.gris }]}>Touche le cercle pour compter</Text>
 
       <Pressable onPress={recommencer} style={{ alignSelf: 'center', padding: 12 }}>
         <Text style={[S.texte, { color: C.bleu }]}>Remettre à zéro</Text>
